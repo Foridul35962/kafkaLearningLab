@@ -12,7 +12,7 @@ app.get("/", (req, res) => {
 })
 
 app.get("/inventory", async(req, res)=>{
-    await publishInventoryCreated({productId:crypto.randomUUID.toString(), quantity: 425})
+    await publishInventoryCreated({productId:"abcd", quantity: 425})
     res.send("inventory created")
 })
 
