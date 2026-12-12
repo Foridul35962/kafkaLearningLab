@@ -6,9 +6,12 @@ services:
     restart: unless-stopped
     ports:
       - "5001:5000"
+    volumes:
+      - ./services/products:/server
+      - /server/node_modules
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     networks:
       - project
 
@@ -19,9 +22,24 @@ services:
     restart: unless-stopped
     ports:
       - "5002:5000"
+    volumes:
+      - ./services/inventory:/server
+      - /server/node_modules
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks:
+      - project
+
+ 
+  kafka-init:
+    image: apache/kafka:4.4.0
     depends_on:
       kafka:
         condition: service_healthy
+    volumes:
+      - ./kafka/topics.sh:/scripts/topics.sh:ro
+    entrypoint: ["/bin/bash", "/scripts/topics.sh"]
     networks:
       - project
 
